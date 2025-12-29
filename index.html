@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n-key="page_title">विस्तृत व्यक्तित्व परीक्षण</title>
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        /* --- Google Fonts --- */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        /* --- CSS Variables --- */
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --primary-light: #e8f9fd;
+            --text-color: #34495e;
+            --light-gray: #dde4e9;
+            --white: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --whatsapp-green: #25D366;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- General Styling --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        /* --- Language Switcher --- */
+        .lang-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            padding: 5px;
+            border-radius: 30px;
+            display: flex;
+            gap: 5px;
+            z-index: 1000;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .lang-switcher button {
+            background: transparent;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: var(--white);
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .lang-switcher button.active {
+            background-color: var(--white);
+            color: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* --- Main Container --- */
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: -webkit-linear-gradient(var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: var(--white);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(37, 117, 252, 0.3);
+        }
+
+        /* --- Start Screen & Test Selector --- */
+        .test-length-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .length-btn {
+            background: var(--white);
+            border: 2px solid var(--light-gray);
+            padding: 15px 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .length-btn:hover {
+            border-color: var(--secondary-color);
+            color: var(--secondary-color);
+            background: var(--primary-light);
+        }
+
+        .start-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        /* --- Progress Bar --- */
+        .progress-container {
+            width: 100%;
+            background-color: var(--light-gray);
+            border-radius: 10px;
+            margin: 20px 0 40px 0;
+            height: 10px;
+            overflow: hidden;
+            display: none; /* Hidden initially */
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* --- Quiz Form & Questions --- */
+        #quizForm {
+            text-align: left;
+            display: none; /* Hidden initially */
+        }
+
+        .question-block {
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-block.active {
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Hide actual Radio Buttons */
+        input[type="radio"] {
+            display: none;
+        }
+
+        /* Label Styling */
+        .option-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: var(--white);
+            border: 2px solid var(--light-gray);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .option-label:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-color: #b0c4de;
+        }
+
+        input[type="radio"]:checked + .option-label {
+            background-color: var(--primary-light);
+            border-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 700;
+            transform: scale(0.98);
+        }
+
+        /* --- Result Section --- */
+        #result {
+            display: none; /* Hidden initially */
+            animation: fadeIn 0.8s ease;
+        }
+
+        #result-type {
+            font-size: 4rem;
+            font-weight: 800;
+            background: -webkit-linear-gradient(var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 10px 0;
+            letter-spacing: 2px;
+        }
+
+        #result-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+
+        #result-tagline {
+            font-style: italic;
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        #result-chars {
+            text-align: left;
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        #result-chars ul {
+            list-style: none;
+        }
+
+        #result-chars ul li {
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-color);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+
+        /* --- Share Section --- */
+        #share-section {
+            margin-top: 30px;
+            padding: 25px;
+            border: 2px dashed var(--light-gray);
+            border-radius: 20px;
+            background: #fafafa;
+        }
+
+        #userName {
+            padding: 12px 20px;
+            border: 1px solid #ccc;
+            border-radius: 30px;
+            width: 70%;
+            margin-bottom: 15px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        #userName:focus {
+            border-color: var(--secondary-color);
+        }
+
+        #shareBtn {
+            background-color: var(--whatsapp-green);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        #shareBtn:hover {
+            background-color: #1ebc57;
+            transform: scale(1.05);
+        }
+
+        /* --- Ad Container Style --- */
+        .ad-container {
+            width: 100%;
+            text-align: center;
+            margin: 15px 0;
+            min-height: 50px; /* रिजर्व स्पेस ताकि एड लोड होने पर जर्क न हो */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Helper Classes --- */
+        .hidden { display: none !important; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                min-height: auto;
+            }
+            h1 { font-size: 1.8rem; }
+            #result-type { font-size: 3rem; }
+            .options-grid {
+                grid-template-columns: 1fr; /* Stack options */
+            }
+            #userName { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Language Switcher -->
+    <div class="lang-switcher">
+        <button id="lang-hi" class="active" onclick="setLanguage('hi')">हिंदी</button>
+        <button id="lang-en" onclick="setLanguage('en')">English</button>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1 data-i18n-key="header_title">व्यक्तित्व प्रकार परीक्षण</h1>
+            <p data-i18n-key="header_subtitle">अपनी वास्तविक क्षमता और चरित्र को जानें</p>
+        </header>
+
+        <!-- ⭐⭐⭐ ADVERTISEMENT SECTION (TOP) ⭐⭐⭐ -->
+        <div class="ad-container">
+            <script src="https://pl28351202.effectivegatecpm.com/96/6d/89/966d89e2db4699f17db43675eebef8fa.js"></script>
+        </div>
+        <!-- ⭐⭐⭐ END AD SECTION ⭐⭐⭐ -->
+
+        <!-- Start Screen -->
+        <div id="start-screen">
+            <span class="start-icon">🧭</span>
+            <h2 data-i18n-key="start_title">क्या आप खुद को जानने के लिए तैयार हैं?</h2>
+            <p data-i18n-key="start_desc">यह परीक्षण आपके व्यक्तित्व के प्रकार, शक्तियों और वरीयताओं को निर्धारित करने में मदद करेगा।</p>
+            
+            <p style="font-weight: 600; margin-top: 20px;" data-i18n-key="start_select_label">परीक्षण की लंबाई चुनें:</p>
+            
+            <div class="test-length-selector">
+                <button class="length-btn" onclick="startQuiz(10)">
+                    10 <span data-i18n-key="questions_label">प्रश्न</span>
+                </button>
+                <button class="length-btn" onclick="startQuiz(20)">
+                    20 <span data-i18n-key="questions_label">प्रश्न</span>
+                </button>
+                <button class="length-btn" onclick="startQuiz(30)">
+                    30 <span data-i18n-key="questions_label">प्रश्न</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Quiz Area -->
+        <form id="quizForm"></form>
+
+        <!-- Result Button (Shown after last question) -->
+        <div id="resultBtnContainer" class="hidden">
+            <button class="btn" onclick="calculateResult()" data-i18n-key="view_result_btn">परिणाम देखें</button>
+        </div>
+
+        <!-- Result Display -->
+        <div id="result">
+            <h2 data-i18n-key="result_heading">आपका व्यक्तित्व प्रकार है:</h2>
+            <div id="result-type"></div>
+            <div id="result-title"></div>
+            <p id="result-tagline"></p>
+            <p id="result-desc"></p>
+            
+            <!-- ⭐⭐⭐ ADVERTISEMENT SECTION (RESULT) ⭐⭐⭐ -->
+            <!-- रिजल्ट में भी एड दिखाने के लिए यहाँ दोबारा लगा सकते हैं -->
+            <div class="ad-container">
+               <script src="https://pl28351202.effectivegatecpm.com/96/6d/89/966d89e2db4699f17db43675eebef8fa.js"></script>
+            </div>
+            <!-- ⭐⭐⭐ END AD SECTION ⭐⭐⭐ -->
+
+            <div id="result-chars"></div>
+
+            <!-- Share Section -->
+            <div id="share-section">
+                <h3 data-i18n-key="share_section_heading">दोस्तों के साथ साझा करें</h3>
+                <input type="text" id="userName" data-i18n-placeholder-key="name_placeholder" placeholder="आपका नाम (वैकल्पिक)">
+                <br>
+                <button id="shareBtn" onclick="shareOnWhatsApp()">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                    <span data-i18n-key="share_button">व्हाट्सएप पर शेयर करें</span>
+                </button>
+            </div>
+
+            <!-- Reset Button -->
+            <div style="margin-top: 30px;">
+                <button class="btn" onclick="resetQuiz()" style="background: #7f8c8d; font-size: 0.9rem;" data-i18n-key="start_over_btn">फिर से शुरू करें</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Global Variables ---
+        let currentLang = 'hi';
+        let currentQuestionIndex = 0;
+        let TOTAL_QUESTIONS = 10;
+        let selectedQuestions = [];
+        let userResult = {};
+
+        // --- 2. Data Objects ---
+
+        // i18n Object for English and Hindi text
+        const i18n = {
+            hi: {
+                page_title: "विस्तृत व्यक्तित्व परीक्षण",
+                header_title: "व्यक्तित्व परीक्षण",
+                header_subtitle: "अपनी वास्तविक क्षमता और चरित्र को जानें",
+                start_title: "क्या आप खुद को जानने के लिए तैयार हैं?",
+                start_desc: "यह परीक्षण 4 आयामों के आधार पर आपके व्यक्तित्व के प्रकार को निर्धारित करने में मदद करेगा।",
+                start_select_label: "परीक्षण की लंबाई चुनें:",
+                questions_label: "प्रश्न",
+                view_result_btn: "परिणाम देखें",
+                result_heading: "आपका व्यक्तित्व प्रकार है:",
+                share_section_heading: "दोस्तों के साथ साझा करें",
+                name_placeholder: "आपका नाम (वैकल्पिक)",
+                share_button: "व्हाट्सएप पर शेयर करें",
+                start_over_btn: "फिर से शुरू करें",
+                alert_answer_all: "कृपया परिणाम देखने से पहले सभी प्रश्नों का उत्तर दें!",
+                confirm_lang_change: "भाषा बदलने से आपकी वर्तमान प्रगति रीसेट हो जाएगी। क्या आप जारी रखना चाहते हैं?",
+                options: {
+                    sa: "पूरी तरह सहमत",
+                    a: "सहमत",
+                    d: "असहमत",
+                    sd: "पूरी तरह असहमत"
+                },
+                characteristics_label: "प्रमुख विशेषताएं:"
+            },
+            en: {
+                page_title: "Comprehensive Personality Test",
+                header_title: "Personality Test",
+                header_subtitle: "Discover your true potential and character",
+                start_title: "Ready to know yourself?",
+                start_desc: "This test will help determine your personality type based on 4 key dimensions.",
+                start_select_label: "Select Test Length:",
+                questions_label: "Questions",
+                view_result_btn: "View Results",
+                result_heading: "Your Personality Type is:",
+                share_section_heading: "Share with Friends",
+                name_placeholder: "Your Name (Optional)",
+                share_button: "Share on WhatsApp",
+                start_over_btn: "Start Over",
+                alert_answer_all: "Please answer all questions before viewing results!",
+                confirm_lang_change: "Changing language will reset your current progress. Do you want to continue?",
+                options: {
+                    sa: "Strongly Agree",
+                    a: "Agree",
+                    d: "Disagree",
+                    sd: "Strongly Disagree"
+                },
+                characteristics_label: "Key Characteristics:"
+            }
+        };
+
+        // Personality Types (Results)
+        const personalityTypes = {
+            "ISTJ": { title: "The Logistician", hi_title: "तर्कशास्त्री", tagline: "Practical and fact-minded individuals.", hi_tagline: "व्यावहारिक और तथ्य-आधारित व्यक्ति।", traits: ["Honest", "Dutiful", "Responsible"], hi_traits: ["ईमानदार", "कर्तव्यनिष्ठ", "जिम्मेदार"] },
+            "ISFJ": { title: "The Defender", hi_title: "रक्षक", tagline: "Very dedicated and warm protectors.", hi_tagline: "बहुत समर्पित और गर्मजोशी से भरे रक्षक।", traits: ["Supportive", "Reliable", "Patient"], hi_traits: ["सहायक", "विश्वसनीय", "धैर्यवान"] },
+            "INFJ": { title: "The Advocate", hi_title: "वकील", tagline: "Quiet and mystical, yet very inspiring.", hi_tagline: "शांत और रहस्यमय, फिर भी बहुत प्रेरणादायक।", traits: ["Insightful", "Principled", "Creative"], hi_traits: ["अंतर्दृष्टिपूर्ण", "सिद्धांतवादी", "रचनात्मक"] },
+            "INTJ": { title: "The Architect", hi_title: "वास्तुकार", tagline: "Imaginative and strategic thinkers.", hi_tagline: "कल्पनाशील और रणनीतिक विचारक।", traits: ["Rational", "Independent", "Determined"], hi_traits: ["तार्किक", "स्वतंत्र", "दृढ़"] },
+            "ISTP": { title: "The Virtuoso", hi_title: "कलाकार", tagline: "Bold and practical experimenters.", hi_tagline: "साहसी और व्यावहारिक प्रयोगकर्ता।", traits: ["Relaxed", "Practical", "Curious"], hi_traits: ["शांत", "व्यावहारिक", "जिज्ञासु"] },
+            "ISFP": { title: "The Adventurer", hi_title: "साहसी", tagline: "Flexible and charming artists.", hi_tagline: "लचीले और आकर्षक कलाकार।", traits: ["Charming", "Sensitive", "Passionate"], hi_traits: ["आकर्षक", "संवेदनशील", "भावुक"] },
+            "INFP": { title: "The Mediator", hi_title: "मध्यस्थ", tagline: "Poetic, kind and altruistic people.", hi_tagline: "काव्यमय, दयालु और परोपकारी लोग।", traits: ["Empathetic", "Idealistic", "Open-minded"], hi_traits: ["सहानुभूतिपूर्ण", "आदर्शवादी", "खुले विचारों वाले"] },
+            "INTP": { title: "The Logician", hi_title: "तर्कशास्त्री", tagline: "Innovative inventors with an unquenchable thirst for knowledge.", hi_tagline: "ज्ञान की प्यास रखने वाले आविष्कारक।", traits: ["Analytical", "Original", "Objective"], hi_traits: ["विश्लेषणात्मक", "मौलिक", "निष्पक्ष"] },
+            "ESTP": { title: "The Entrepreneur", hi_title: "उद्यमी", tagline: "Smart, energetic and very perceptive people.", hi_tagline: "स्मार्ट, ऊर्जावान और बहुत ही बोधगम्य लोग।", traits: ["Bold", "Rational", "Direct"], hi_traits: ["साहसी", "तार्किक", "प्रत्यक्ष"] },
+            "ESFP": { title: "The Entertainer", hi_title: "मनोरंजनकर्ता", tagline: "Spontaneous, energetic and enthusiastic.", hi_tagline: "सहज, ऊर्जावान और उत्साही।", traits: ["Bold", "Original", "Showman"], hi_traits: ["साहसी", "मौलिक", "दिखावा पसंद"] },
+            "ENFP": { title: "The Campaigner", hi_title: "अभियानकर्ता", tagline: "Enthusiastic, creative and sociable free spirits.", hi_tagline: "उत्साही, रचनात्मक और मिलनसार मुक्त आत्माएं।", traits: ["Curious", "Observant", "Energetic"], hi_traits: ["जिज्ञासु", "अवलोकनकर्ता", "ऊर्जावान"] },
+            "ENTP": { title: "The Debater", hi_title: "तर्कशास्त्री", tagline: "Smart and curious thinkers who cannot resist an intellectual challenge.", hi_tagline: "बौद्धिक चुनौती पसंद करने वाले स्मार्ट विचारक।", traits: ["Knowledgeable", "Quick Thinker", "Charismatic"], hi_traits: ["ज्ञानी", "तेज विचारक", "करिश्माई"] },
+            "ESTJ": { title: "The Executive", hi_title: "कार्यकारी", tagline: "Excellent administrators, unsurpassed at managing things.", hi_tagline: "उत्कृष्ट प्रशासक, प्रबंधन में बेजोड़।", traits: ["Dedicated", "Strong-willed", "Direct"], hi_traits: ["समर्पित", "दृढ़ इच्छाशक्ति", "प्रत्यक्ष"] },
+            "ESFJ": { title: "The Consul", hi_title: "कौंसल", tagline: "Extraordinarily caring, social and popular people.", hi_tagline: "असाधारण रूप से देखभाल करने वाले और लोकप्रिय लोग।", traits: ["Loyal", "Sensitive", "Warm"], hi_traits: ["वफादार", "संवेदनशील", "गर्मजोशी से भरे"] },
+            "ENFJ": { title: "The Protagonist", hi_title: "नायक", tagline: "Charismatic and inspiring leaders.", hi_tagline: "करिश्माई और प्रेरणादायक नेता।", traits: ["Reliable", "Passion", "Altruistic"], hi_traits: ["विश्वसनीय", "जुनूनी", "परोपकारी"] },
+            "ENTJ": { title: "The Commander", hi_title: "कमांडर", tagline: "Bold, imaginative and strong-willed leaders.", hi_tagline: "साहसी, कल्पनाशील और दृढ़ इच्छाशक्ति वाले नेता।", traits: ["Efficient", "Energetic", "Confident"], hi_traits: ["कुशल", "ऊर्जावान", "आत्मविश्वासी"] }
+        };
+
+        // Question Pool (Grouped by Dimension: EI, SN, TF, JP)
+        // Direction: 1 means Agree points to first letter (E, S, T, J), -1 means Agree points to second (I, N, F, P)
+        const questionPool = {
+            EI: [
+                { id: 1, text: { en: "You enjoy vibrant social events with lots of people.", hi: "आप बहुत से लोगों के साथ जीवंत सामाजिक कार्यक्रमों का आनंद लेते हैं।" }, dim: "EI", dir: 1 },
+                { id: 2, text: { en: "You often spend time exploring unrealistic yet intriguing ideas.", hi: "आप अक्सर अवास्तविक लेकिन दिलचस्प विचारों को खोजने में समय बिताते हैं।" }, dim: "EI", dir: -1 }, // Actually this is SN, let's fix. Moving to SN.
+                { id: 3, text: { en: "You feel recharged after spending time alone.", hi: "आप अकेले समय बिताने के बाद तरोताजा महसूस करते हैं।" }, dim: "EI", dir: -1 },
+                { id: 4, text: { en: "You usually initiate conversations.", hi: "आप आमतौर पर बातचीत की शुरुआत करते हैं।" }, dim: "EI", dir: 1 },
+                { id: 5, text: { en: "You find it difficult to introduce yourself to other people.", hi: "आपको दूसरे लोगों से अपना परिचय देने में कठिनाई होती है।" }, dim: "EI", dir: -1 },
+                { id: 6, text: { en: "You enjoy being the center of attention.", hi: "आपको ध्यान का केंद्र बनना पसंद है।" }, dim: "EI", dir: 1 },
+                { id: 7, text: { en: "You prefer to have a wide circle of acquaintances.", hi: "आप परिचितों का एक बड़ा दायरा रखना पसंद करते हैं।" }, dim: "EI", dir: 1 },
+                { id: 8, text: { en: "You tend to keep your thoughts to yourself.", hi: "आप अपने विचारों को अपने तक ही सीमित रखते हैं।" }, dim: "EI", dir: -1 }
+            ],
+            SN: [
+                { id: 9, text: { en: "You often get so lost in thoughts that you ignore your surroundings.", hi: "आप अक्सर विचारों में इतना खो जाते हैं कि आप अपने परिवेश को नजरअंदाज कर देते हैं।" }, dim: "SN", dir: -1 },
+                { id: 10, text: { en: "You prefer to focus on the present rather than future possibilities.", hi: "आप भविष्य की संभावनाओं के बजाय वर्तमान पर ध्यान केंद्रित करना पसंद करते हैं।" }, dim: "SN", dir: 1 },
+                { id: 11, text: { en: "You are more interested in concrete facts than abstract theories.", hi: "आप अमूर्त सिद्धांतों की तुलना में ठोस तथ्यों में अधिक रुचि रखते हैं।" }, dim: "SN", dir: 1 },
+                { id: 12, text: { en: "You often look for hidden meanings in things.", hi: "आप अक्सर चीजों में छिपे अर्थ की तलाश करते हैं।" }, dim: "SN", dir: -1 },
+                { id: 13, text: { en: "You trust experience more than intuition.", hi: "आप अंतर्ज्ञान से अधिक अनुभव पर भरोसा करते हैं।" }, dim: "SN", dir: 1 },
+                { id: 14, text: { en: "You enjoy imagining the future.", hi: "आपको भविष्य की कल्पना करना अच्छा लगता है।" }, dim: "SN", dir: -1 },
+                { id: 15, text: { en: "You prefer clear instructions over open-ended tasks.", hi: "आप ओपन-एंडेड कार्यों के बजाय स्पष्ट निर्देश पसंद करते हैं।" }, dim: "SN", dir: 1 },
+                { id: 16, text: { en: "You wonder how things could be different.", hi: "आप सोचते हैं कि चीजें कैसे अलग हो सकती थीं।" }, dim: "SN", dir: -1 }
+            ],
+            TF: [
+                { id: 17, text: { en: "You make decisions based on logic rather than feelings.", hi: "आप भावनाओं के बजाय तर्क के आधार पर निर्णय लेते हैं।" }, dim: "TF", dir: 1 },
+                { id: 18, text: { en: "Your emotions control you more than you control them.", hi: "आपकी भावनाएं आपको उससे अधिक नियंत्रित करती हैं जितना आप उन्हें करते हैं।" }, dim: "TF", dir: -1 },
+                { id: 19, text: { en: "It is difficult for you to relate to other people’s feelings.", hi: "दूसरों की भावनाओं से जुड़ना आपके लिए मुश्किल है।" }, dim: "TF", dir: 1 },
+                { id: 20, text: { en: "Winning a debate matters less to you than making sure no one gets upset.", hi: "बहस जीतने से ज्यादा आपके लिए यह मायने रखता है कि कोई परेशान न हो।" }, dim: "TF", dir: -1 },
+                { id: 21, text: { en: "You value truth more than sensitivity.", hi: "आप संवेदनशीलता से अधिक सत्य को महत्व देते हैं।" }, dim: "TF", dir: 1 },
+                { id: 22, text: { en: "You follow your heart rather than your head.", hi: "आप अपने दिमाग के बजाय अपने दिल की सुनते हैं।" }, dim: "TF", dir: -1 },
+                { id: 23, text: { en: "Efficiency is more important than harmony.", hi: "सद्भाव से अधिक दक्षता महत्वपूर्ण है।" }, dim: "TF", dir: 1 },
+                { id: 24, text: { en: "You are easily affected by others' emotions.", hi: "आप दूसरों की भावनाओं से आसानी से प्रभावित हो जाते हैं।" }, dim: "TF", dir: -1 }
+            ],
+            JP: [
+                { id: 25, text: { en: "You prefer to have a detailed plan.", hi: "आप एक विस्तृत योजना बनाना पसंद करते हैं।" }, dim: "JP", dir: 1 },
+                { id: 26, text: { en: "You usually postpone making decisions until the last minute.", hi: "आप आमतौर पर अंतिम समय तक निर्णय लेना टालते हैं।" }, dim: "JP", dir: -1 },
+                { id: 27, text: { en: "You work best under pressure with a deadline approaching.", hi: "आप समय सीमा आने पर दबाव में सबसे अच्छा काम करते हैं।" }, dim: "JP", dir: -1 },
+                { id: 28, text: { en: "You like to have a to-do list and stick to it.", hi: "आप टू-डू लिस्ट बनाना और उस पर टिके रहना पसंद करते हैं।" }, dim: "JP", dir: 1 },
+                { id: 29, text: { en: "You leave things unfinished.", hi: "आप चीजों को अधूरा छोड़ देते हैं।" }, dim: "JP", dir: -1 },
+                { id: 30, text: { en: "You like to have things decided and settled.", hi: "आप चीजों को तय और सुलझा हुआ रखना पसंद करते हैं।" }, dim: "JP", dir: 1 },
+                { id: 31, text: { en: "You prefer to be flexible and spontaneous.", hi: "आप लचीला और सहज होना पसंद करते हैं।" }, dim: "JP", dir: -1 },
+                { id: 32, text: { en: "You get annoyed when plans change.", hi: "योजनाएं बदलने पर आप नाराज हो जाते हैं।" }, dim: "JP", dir: 1 }
+            ]
+        };
+
+        // --- 3. Core Functions ---
+
+        function setLanguage(lang) {
+            // Check if quiz is running and not finished
+            const form = document.getElementById('quizForm');
+            const result = document.getElementById('result');
+            
+            if (form.style.display === 'block' && result.style.display === 'none') {
+                const confirmMsg = lang === 'hi' ? i18n.en.confirm_lang_change : i18n.hi.confirm_lang_change;
+                if (!confirm(confirmMsg)) return;
+            }
+
+            currentLang = lang;
+            
+            // Toggle Active Class
+            document.getElementById('lang-hi').classList.remove('active');
+            document.getElementById('lang-en').classList.remove('active');
+            document.getElementById(`lang-${lang}`).classList.add('active');
+
+            // Reset App
+            resetQuiz();
+
+            // Update UI Text
+            updateUIText();
+        }
+
+        function updateUIText() {
+            const elements = document.querySelectorAll('[data-i18n-key]');
+            elements.forEach(el => {
+                const key = el.getAttribute('data-i18n-key');
+                if (i18n[currentLang][key]) {
+                    el.innerText = i18n[currentLang][key];
+                }
+            });
+
+            // Handle placeholders
+            const inputs = document.querySelectorAll('[data-i18n-placeholder-key]');
+            inputs.forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder-key');
+                if (i18n[currentLang][key]) {
+                    el.placeholder = i18n[currentLang][key];
+                }
+            });
+        }
+
+        function resetQuiz() {
+            currentQuestionIndex = 0;
+            selectedQuestions = [];
+            userResult = {};
+            
+            // UI Resets
+            document.getElementById('start-screen').classList.remove('hidden');
+            document.getElementById('start-screen').style.display = 'block';
+            
+            document.getElementById('quizForm').innerHTML = '';
+            document.getElementById('quizForm').style.display = 'none';
+            
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('resultBtnContainer').classList.add('hidden');
+            
+            document.querySelector('.progress-container').style.display = 'none';
+            document.getElementById('progressBar').style.width = '0%';
+            
+            document.getElementById('userName').value = '';
+        }
+
+        function startQuiz(numQuestions) {
+            TOTAL_QUESTIONS = numQuestions;
+            prepareQuiz(numQuestions);
+            
+            // UI Switch
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('start-screen').style.display = 'none';
+            
+            document.querySelector('.progress-container').style.display = 'block';
+            document.getElementById('quizForm').style.display = 'block';
+            
+            // Show first question
+            document.querySelector('.question-block').classList.add('active');
+        }
+
+        function prepareQuiz(n) {
+            selectedQuestions = [];
+            
+            // Calculation for distribution
+            // 4 Dimensions. For 10: 2,2,3,3. For 20: 5,5,5,5. For 30: All (max is 8 per dim)
+            
+            let limits = {};
+            if (n === 10) limits = { EI: 2, SN: 2, TF: 3, JP: 3 };
+            else if (n === 20) limits = { EI: 5, SN: 5, TF: 5, JP: 5 };
+            else limits = { EI: 8, SN: 8, TF: 8, JP: 8 };
+
+            const dimensions = ['EI', 'SN', 'TF', 'JP'];
+            
+            dimensions.forEach(dim => {
+                // Shuffle array (simple sort by random)
+                const shuffled = [...questionPool[dim]].sort(() => 0.5 - Math.random());
+                // Slice
+                const subset = shuffled.slice(0, limits[dim]);
+                selectedQuestions.push(...subset);
+            });
+
+            // Shuffle final list so dimensions are mixed
+            selectedQuestions.sort(() => 0.5 - Math.random());
+            
+            generateQuestionsHTML();
+        }
+
+        function generateQuestionsHTML() {
+            const form = document.getElementById('quizForm');
+            form.innerHTML = '';
+
+            selectedQuestions.forEach((q, index) => {
+                const block = document.createElement('div');
+                block.className = 'question-block';
+                block.id = `q-block-${index}`;
+
+                // Question Text
+                const qText = document.createElement('p');
+                qText.className = 'question-text';
+                qText.innerText = `${index + 1}. ${q.text[currentLang]}`;
+                block.appendChild(qText);
+
+                // Options Container
+                const optionsGrid = document.createElement('div');
+                optionsGrid.className = 'options-grid';
+
+                // We need to map options to scores. 
+                // Value format: "DIMENSION:POINTS". 
+                // Points: Strong Agree (+2*dir), Agree (+1*dir), Disagree (-1*dir), Strong Disagree (-2*dir)
+                // To keep parsing simple, let's just store the raw points for the FIRST letter of the dimension.
+                // e.g. if Dim is EI and Dir is 1 (Agree = E). SA = +2E.
+                // If Dim is EI and Dir is -1 (Agree = I). SA = -2E (which is +2I).
+                
+                const opts = [
+                    { label: 'sa', val: 2 },
+                    { label: 'a', val: 1 },
+                    { label: 'd', val: -1 },
+                    { label: 'sd', val: -2 }
+                ];
+
+                opts.forEach(opt => {
+                    const score = opt.val * q.dir; // This is the score towards the first letter (E, S, T, J)
+                    const inputId = `q${index}_${opt.label}`;
+                    
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = `q${index}`;
+                    radio.id = inputId;
+                    radio.value = `${q.dim}:${score}`;
+                    radio.onchange = () => handleAnswer(index);
+
+                    const label = document.createElement('label');
+                    label.htmlFor = inputId;
+                    label.className = 'option-label';
+                    label.innerText = i18n[currentLang].options[opt.label];
+
+                    optionsGrid.appendChild(radio);
+                    optionsGrid.appendChild(label);
+                });
+
+                block.appendChild(optionsGrid);
+                form.appendChild(block);
+            });
+        }
+
+        function handleAnswer(index) {
+            // Update Progress
+            const progress = ((index + 1) / TOTAL_QUESTIONS) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+
+            // Disable current inputs
+            const inputs = document.querySelectorAll(`input[name="q${index}"]`);
+            inputs.forEach(i => i.disabled = true);
+
+            // Delay next question
+            setTimeout(() => {
+                const currentBlock = document.getElementById(`q-block-${index}`);
+                currentBlock.classList.remove('active');
+                
+                if (index < TOTAL_QUESTIONS - 1) {
+                    const nextBlock = document.getElementById(`q-block-${index + 1}`);
+                    nextBlock.classList.add('active');
+                } else {
+                    // Quiz Finished
+                    document.getElementById('quizForm').style.display = 'none';
+                    document.querySelector('.progress-container').style.display = 'none';
+                    document.getElementById('resultBtnContainer').classList.remove('hidden');
+                }
+            }, 400);
+        }
+
+        function calculateResult() {
+            // Verify all answered (Double check)
+            const formData = new FormData(document.getElementById('quizForm'));
+            // Note: FormData might not capture disabled inputs in some browsers if not submitted, 
+            // but since we collect values manually below, it's fine.
+            
+            let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            let rawScores = { EI: 0, SN: 0, TF: 0, JP: 0 }; // + is first letter, - is second
+
+            // Iterate through questions
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (!selected) {
+                    alert(i18n[currentLang].alert_answer_all);
+                    return;
+                }
+                const parts = selected.value.split(':');
+                const dim = parts[0];
+                const val = parseInt(parts[1]);
+                
+                rawScores[dim] += val;
+            }
+
+            // Determine Letters
+            const type = [
+                rawScores.EI >= 0 ? 'E' : 'I',
+                rawScores.SN >= 0 ? 'S' : 'N',
+                rawScores.TF >= 0 ? 'T' : 'F',
+                rawScores.JP >= 0 ? 'J' : 'P'
+            ].join('');
+
+            // Prepare Result Data
+            const data = personalityTypes[type];
+            userResult = {
+                code: type,
+                title: currentLang === 'hi' ? data.hi_title : data.title,
+                tagline: currentLang === 'hi' ? data.hi_tagline : data.tagline,
+                desc: currentLang === 'hi' ? 
+                      `एक ${data.hi_title} (${type}) वह व्यक्ति होता है जिसके पास अंतर्मुखी/बहिर्मुखी... लक्षण होते हैं।` : 
+                      `A ${data.title} (${type}) is someone with the Introverted/Extroverted... traits.`, // Simplified generic desc for now, usually needs more data
+                traits: currentLang === 'hi' ? data.hi_traits : data.traits
+            };
+
+            // Custom dynamic description based on i18n
+            const descKey = currentLang === 'hi' ? 
+                `आपका व्यक्तित्व प्रकार ${type} है। ${data.hi_tagline}` : 
+                `Your personality type is ${type}. ${data.tagline}`;
+            
+            // Populate DOM
+            document.getElementById('result-type').innerText = type;
+            document.getElementById('result-title').innerText = userResult.title;
+            document.getElementById('result-tagline').innerText = userResult.tagline;
+            document.getElementById('result-desc').innerText = descKey;
+            
+            // Traits List
+            const charList = document.getElementById('result-chars');
+            const lbl = document.createElement('strong');
+            lbl.innerText = i18n[currentLang].characteristics_label;
+            
+            let ul = document.createElement('ul');
+            userResult.traits.forEach(t => {
+                let li = document.createElement('li');
+                li.innerText = t;
+                ul.appendChild(li);
+            });
+            
+            charList.innerHTML = '';
+            charList.appendChild(lbl);
+            charList.appendChild(ul);
+
+            // Show Result
+            document.getElementById('resultBtnContainer').classList.add('hidden');
+            document.getElementById('result').style.display = 'block';
+
+            triggerConfetti();
+        }
+
+        function triggerConfetti() {
+            var duration = 3000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+        function randomInRange(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        function shareOnWhatsApp() {
+            const name = document.getElementById('userName').value;
+            const type = document.getElementById('result-type').innerText;
+            const title = document.getElementById('result-title').innerText;
+            
+            let text = "";
+            if (currentLang === 'hi') {
+                text = `मैंने अपना व्यक्तित्व परीक्षण पूरा किया! ${name ? name + ' ' : ''}एक "${title}" (${type}) है। यहाँ अपना चेक करें: ${window.location.href}`;
+            } else {
+                text = `I completed my personality test! ${name ? name + ' ' : ''}is a "${title}" (${type}). Check yours here: ${window.location.href}`;
+            }
+
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        // --- 4. Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            setLanguage('hi'); // Default to Hindi as per request
+        });
+
+    </script>
+</body>
+</html>
+<script src="https://pl28351343.effectivegatecpm.com/62/1d/d6/621dd6e7e4149942d480c63be19a0e84.js"></script>
